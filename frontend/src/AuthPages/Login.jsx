@@ -1,17 +1,42 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./Auth.css";
+import { authenticate, signedInEmail } from "./accounts";
 
-function Login() {
-  const [email, setEmail] = useState("");
+function Login({ onLogin }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const verifiedEmail = location.state?.verifiedEmail;
+  const resetEmail = location.state?.resetEmail;
+  const [email, setEmail] = useState(verifiedEmail || resetEmail || "");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e.preventDefault();
-
-    console.log("Email:", email);
-    console.log("Login submitted");
+    setError("");
+    setBusy(true);
+    try {
+      const username = email.trim().toLowerCase();
+      const result = await authenticate(username, password);
+      if (result.nextStep.signInStep === "CONFIRM_SIGN_UP") {
+        navigate("/signup", { state: { pendingEmail: username } });
+        return;
+      }
+      if (result.nextStep.signInStep === "RESET_PASSWORD") {
+        navigate("/reset-password", { state: { email: username } });
+        return;
+      }
+      if (!result.isSignedIn) throw new Error("This Cognito account requires an additional sign-in step.");
+      const sessionEmail = await signedInEmail();
+      if (!sessionEmail) throw new Error("Cognito did not return an email for this account.");
+      const hasProfile = onLogin(sessionEmail);
+      navigate(hasProfile ? "/events" : "/profile", { replace: true });
+    } catch (error) {
+      setError(error.message || "Unable to log in. Please try again.");
+    } finally { setBusy(false); }
   }
 
   return (
@@ -27,12 +52,15 @@ function Login() {
         </p>
 
         <h2>Log In</h2>
+        {verifiedEmail && <p role="status">Email verified. Log in to continue.</p>}
+        {resetEmail && <p role="status">Password reset. Log in with your new password.</p>}
 
         <form onSubmit={handleLogin}>
           <label htmlFor="email">Email Address</label>
           <input
             id="email"
             type="email"
+            autoComplete="email"
             placeholder="Enter your email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -43,16 +71,22 @@ function Login() {
           <input
             id="password"
             type="password"
+            autoComplete="current-password"
             placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
 
-          <button type="submit" className="login-button">
-            Log In
+          {error && <p role="alert">{error}</p>}
+          <button type="submit" className="login-button" disabled={busy}>
+            {busy ? "Logging in…" : "Log In"}
           </button>
         </form>
+
+        <p className="auth-switch">
+          <Link to="/reset-password" state={{ email }}>Forgot your password?</Link>
+        </p>
 
         <p className="auth-switch">
           Don't have an account?{" "}

@@ -1,15 +1,39 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./AuthPages/Login";
+import Signup from "./AuthPages/Signup";
+import ResetPassword from "./AuthPages/ResetPassword";
+import { endSession, signedInEmail } from "./AuthPages/accounts";
 import Events from "./EventsPages/Events";
 import EventDetails from "./EventsPages/EventDetails";
 import AddNewEvent from "./EventsPages/AddNewEvent";
+import Profile from "./ProfilePages/Profile";
+import { readProfile } from "./ProfilePages/profileStorage";
 
 import { events as initialEvents } from "./data/events";
 
 function App() {
   const [events, setEvents] = useState(initialEvents);
+  const [email, setEmail] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    signedInEmail()
+      .then((email) => { if (active) setEmail(email); })
+      .catch(() => { if (active) setEmail(""); });
+    return () => { active = false; };
+  }, []);
+
+  function login(nextEmail) {
+    setEmail(nextEmail);
+    return Boolean(readProfile(nextEmail));
+  }
+
+  async function logout() {
+    await endSession();
+    setEmail("");
+  }
 
   function addEvent(newEvent) {
     setEvents((prevEvents) => [...prevEvents, newEvent]);
@@ -19,11 +43,16 @@ function App() {
     <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
 
-      <Route path="/login" element={<Login />} />
+      <Route path="/login" element={<Login onLogin={login} />} />
+      <Route path="/signup" element={<Signup onLogin={login} />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/profile" element={email === null ? <p role="status">Checking your session…</p> : email
+        ? <Profile key={email} email={email} onLogout={logout} />
+        : <Navigate to="/login" replace />} />
 
       <Route
         path="/events"
-        element={<Events events={events} />}
+        element={<Events events={events} email={email} onLogout={logout} />}
       />
 
       <Route
