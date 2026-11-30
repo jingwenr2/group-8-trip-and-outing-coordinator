@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { events as defaultEvents } from "../data/events";
 import "./Events.css";
 
-function Events({ events = defaultEvents }) {
+function Events({ events = defaultEvents, email, onLogout }) {
   const navigate = useNavigate();
 
   // Format event date
@@ -25,6 +25,10 @@ function Events({ events = defaultEvents }) {
 
   return (
     <main className="events-page">
+      <nav aria-label="Account" style={{ display: "flex", gap: 16, justifyContent: "flex-end" }}>
+        <Link to={email ? "/profile" : "/login"}>{email ? "My Profile" : "Log In"}</Link>
+        {email && <button onClick={async () => { await onLogout(); navigate("/login"); }}>Log Out</button>}
+      </nav>
       {/* Page Header */}
       <header className="events-header">
         <div>
