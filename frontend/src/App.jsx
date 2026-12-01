@@ -10,6 +10,7 @@ import EventDetails from "./EventsPages/EventDetails";
 import AddNewEvent from "./EventsPages/AddNewEvent";
 import ProfilePage from "./ProfilePage/ProfilePage";
 import { loadProfile } from "./ProfilePage/profileStorage";
+import NavigationTab from "./NavigationTab/NavigationTab";
 
 import { events as initialEvents } from "./data/events";
 
@@ -51,12 +52,18 @@ function App() {
       <Route path="/signup" element={<Signup onLogin={login} />} />
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/profile" element={email === null ? <p role="status">Checking your session…</p> : email
-        ? <ProfilePage key={email} email={email} events={events} onLogout={logout} />
+        ? <>
+          <NavigationTab email={email} onLogout={logout} />
+          <ProfilePage key={email} email={email} events={events} />
+        </>
         : <Navigate to="/login" replace />} />
 
       <Route
         path="/events"
-        element={<Events events={events} email={email} onLogout={logout} />}
+        element={<>
+          <NavigationTab email={email} onLogout={logout} />
+          <Events events={events} />
+        </>}
       />
 
       <Route

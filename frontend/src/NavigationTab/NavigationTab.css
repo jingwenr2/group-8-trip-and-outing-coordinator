@@ -1,0 +1,118 @@
+.navigation-tab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 7%;
+  background: #fff;
+  border-bottom: 1px solid #eadbd7;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+  text-align: left;
+}
+
+.navigation-brand {
+  color: #bd3026;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.navigation-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 20px;
+}
+
+.navigation-profile-dropdown {
+  position: relative;
+}
+
+.navigation-profile-dropdown summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #302725;
+  cursor: pointer;
+  list-style: none;
+}
+
+.navigation-profile-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.navigation-profile-dropdown summary::after {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: "";
+  transform: rotate(45deg) translateY(-2px);
+}
+
+.navigation-profile-dropdown[open] summary::after {
+  transform: rotate(225deg) translateY(-2px);
+}
+
+.navigation-links a,
+.navigation-links button {
+  color: #302725;
+  font: inherit;
+  text-decoration: none;
+}
+
+.navigation-profile-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 1;
+  display: grid;
+  min-width: 140px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #eadbd7;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(48, 39, 37, 0.12);
+  text-align: left;
+}
+
+.navigation-links .navigation-profile-menu a,
+.navigation-links .navigation-profile-menu button {
+  padding: 8px 10px;
+  border-radius: 4px;
+  text-align: left;
+}
+
+.navigation-profile-menu a:hover,
+.navigation-profile-menu button:hover {
+  background: #fff8f6;
+}
+
+.navigation-links a[aria-current="page"] {
+  color: #bd3026;
+  font-weight: 700;
+}
+
+.navigation-links button {
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.navigation-links a:focus-visible,
+.navigation-links button:focus-visible,
+.navigation-profile-dropdown summary:focus-visible {
+  outline: 2px solid #bd3026;
+  outline-offset: 4px;
+}
+
+@media (max-width: 480px) {
+  .navigation-tab {
+    padding-inline: 5%;
+  }
+
+  .navigation-links {
+    gap: 14px;
+  }
+}

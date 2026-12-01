@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { loadProfile, saveProfile as storeProfile } from "./profileStorage";
 import "./ProfilePage.css";
 
@@ -81,9 +81,7 @@ function getZodiacSign(birthdate) {
   }
 }
 
-function Profile({ email, onLogout }) {
-  const navigate = useNavigate();
-
+function Profile({ email }) {
   const location = useLocation();
   const draft = location.state?.email === email ? location.state.profileDraft : null;
   const [profile, setProfile] = useState(null);
@@ -238,10 +236,6 @@ function Profile({ email, onLogout }) {
           </span>
           <h1>My Profile</h1>
         </div>
-        <button className="edit-profile-button" type="button" onClick={async () => {
-          await onLogout();
-          navigate("/login", { replace: true });
-        }}>Log Out</button>
       </header>
 
       {/* PROFILE CARD */}
