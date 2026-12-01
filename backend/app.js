@@ -28,6 +28,15 @@ app.use(cors());
 app.use('/', indexRouter);
 app.use('/users', requireAuth, usersRouter);
 
+if (app.get('env') === 'development' && process.env.ENABLE_BACKEND_TEST_ROUTES === '1') {
+  const [{ default: testUsers }, { default: testEvents }] = await Promise.all([
+    import('./routes/user.js'),
+    import('./routes/event.js'),
+  ]);
+  app.use('/user', requireAuth, testUsers);
+  app.use('/event', requireAuth, testEvents);
+}
+
 // catch 404 and forward to error handler
 app.use((req, res, next) => {
   next(createError(404));
