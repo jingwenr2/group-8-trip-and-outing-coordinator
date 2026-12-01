@@ -25,8 +25,9 @@ function Signup({ onLogin }) {
   const [busy, setBusy] = useState(false);
 
   const [formData, setFormData] = useState({
-    name: "",
-    age: "",
+    firstName: "",
+    lastName: "",
+    birthday: "",
     email: pendingEmail,
     password: "",
     confirmPassword: "",
@@ -68,9 +69,9 @@ function Signup({ onLogin }) {
   }
 
   async function finishSignup() {
-    const profileDraft = formData.name.trim() ? {
-      name: formData.name.trim(),
-      age: Number(formData.age),
+    const profileDraft = formData.firstName.trim() && formData.lastName.trim() && formData.birthday ? {
+      name: `${formData.firstName.trim()} ${formData.lastName.trim()}`,
+      birthdate: formData.birthday,
       preferences: formData.preferences,
       photo: "",
     } : null;
@@ -106,8 +107,12 @@ function Signup({ onLogin }) {
         await finishSignup();
       });
     }
-    if (!formData.name.trim()) {
-      setError("Enter your full name.");
+    if (!formData.firstName.trim() || !formData.lastName.trim()) {
+      setError("Enter your first and last name.");
+      return;
+    }
+    if (!formData.birthday) {
+      setError("Enter your birthday.");
       return;
     }
     if (formData.password !== formData.confirmPassword) {
@@ -160,27 +165,40 @@ function Signup({ onLogin }) {
             <input id="signup-code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(event) => setCode(event.target.value)} disabled={busy} required />
           </> : <>
 
-            <label htmlFor="name">Full Name</label>
+            <label htmlFor="firstName">First Name</label>
             <input
-              id="name"
-              name="name"
+              id="firstName"
+              name="firstName"
               type="text"
-              placeholder="Enter your full name"
-              value={formData.name}
+              autoComplete="given-name"
+              placeholder="Enter your first name"
+              value={formData.firstName}
               onChange={handleChange}
               disabled={busy}
               required
             />
 
-            <label htmlFor="age">Age</label>
+            <label htmlFor="lastName">Last Name</label>
             <input
-              id="age"
-              name="age"
-              type="number"
-              min="1"
-              max="120"
-              placeholder="Enter your age"
-              value={formData.age}
+              id="lastName"
+              name="lastName"
+              type="text"
+              autoComplete="family-name"
+              placeholder="Enter your last name"
+              value={formData.lastName}
+              onChange={handleChange}
+              disabled={busy}
+              required
+            />
+
+            <label htmlFor="birthday">Birthday</label>
+            <input
+              id="birthday"
+              name="birthday"
+              type="date"
+              autoComplete="bday"
+              max={new Date().toLocaleDateString("en-CA")}
+              value={formData.birthday}
               onChange={handleChange}
               disabled={busy}
               required
