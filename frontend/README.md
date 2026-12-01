@@ -21,7 +21,7 @@ Install the frontend dependencies with `npm install` in `frontend`. Copy `.env.e
 
 Configure the [Cognito user pool](https://docs.aws.amazon.com/cognito/latest/developerguide/signing-up-users-in-your-app.html) for email sign-in, self-service signup, and automatic email verification by code. Use a public app client without a client secret and enable `ALLOW_USER_SRP_AUTH` and `ALLOW_REFRESH_TOKEN_AUTH`. The current forms support the email-and-password flow. A pool that requires MFA or other sign-in challenges needs corresponding UI.
 
-Cognito manages account credentials and sends verification codes. Users with browser-local demo accounts must sign up again in Cognito. Profile data remains in the browser and is associated with the same email address.
+Cognito manages account credentials and sends verification codes. Users with browser-local demo accounts must sign up again in Cognito. Profile details are stored in SQLite and linked to the Cognito account ID. An existing browser profile is imported on the first signed-in visit if the account has no server profile.
 
 ### Run locally
 
@@ -51,3 +51,9 @@ The frontend reads `frontend/.env.local`. The backend reads `backend/.env`; copy
 Enable the [Maps Embed API](https://developers.google.com/maps/documentation/embed/embedding-map) in Google Cloud. Add a browser key as `VITE_GOOGLE_MAPS_API_KEY` in `frontend/.env.local` and restart Vite. Restrict the key to the Maps Embed API and allow the websites that load the map, such as `http://localhost:5173/*` and your production origin. For production, set the same variable at build time. The browser can see this key, so keep the website and API restrictions in place.
 
 Open any event with an address or place name. Its details page includes a Google Maps link and displays a map when the key is configured. The link also works without a key.
+
+### User profile data
+
+The backend creates `backend/data/users.sqlite` on startup. Set the optional `USER_DATABASE_PATH` in the backend environment to use a different location. Use a persistent volume in deployment and include this file in backups. The database file is ignored by Git.
+
+The profile page reads and saves through `/api/users/me`. Vite proxies these requests locally. In deployment, forward this path from the frontend origin to Express. Sign in, edit your profile, and reload or sign in from a different browser to check that name, birthdate, MBTI, bio, preferences, and uploaded photo persist.

@@ -26,7 +26,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(cors());
 
 app.use('/', indexRouter);
-app.use('/users', requireAuth, usersRouter);
+app.use(['/users', '/api/users'], requireAuth, usersRouter);
 
 if (app.get('env') === 'development' && process.env.ENABLE_BACKEND_TEST_ROUTES === '1') {
   const [{ default: testUsers }, { default: testEvents }] = await Promise.all([

@@ -32,8 +32,12 @@ function Login({ onLogin }) {
       if (!result.isSignedIn) throw new Error("This Cognito account requires an additional sign-in step.");
       const sessionEmail = await signedInEmail();
       if (!sessionEmail) throw new Error("Cognito did not return an email for this account.");
-      const hasProfile = onLogin(sessionEmail);
-      navigate(hasProfile ? "/events" : "/profile", { replace: true });
+      const profileDraft = verifiedEmail === sessionEmail ? location.state?.profileDraft : null;
+      const hasProfile = await onLogin(sessionEmail, profileDraft);
+      navigate(hasProfile && !profileDraft ? "/events" : "/profile", {
+        replace: true,
+        state: !hasProfile && profileDraft ? { profileDraft, email: sessionEmail } : null,
+      });
     } catch (error) {
       setError(error.message || "Unable to log in. Please try again.");
     } finally { setBusy(false); }
