@@ -1,23 +1,37 @@
 
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { events as defaultEvents } from "../data/events";
-import { readProfile, saveProfile as storeProfile } from "./profileStorage";
+import { loadProfile, saveProfile as storeProfile } from "./profileStorage";
 import "./ProfilePage.css";
 
 function Profile({ events = defaultEvents, email, onLogout }) {
   const navigate = useNavigate();
 
-  // Profile information
-  const [profile, setProfile] = useState(() => readProfile(email) ?? {
-    name: "Your Name",
-    age: "",
-    preferences: ["Food", "Outdoors", "Travel"],
-    photo: "",
-  });
-
+  const location = useLocation();
+  const draft = location.state?.email === email ? location.state.profileDraft : null;
+  const [profile, setProfile] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [editForm, setEditForm] = useState(profile);
+  const [editForm, setEditForm] = useState(null);
+  const [loadError, setLoadError] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    loadProfile(email, draft).then((stored) => {
+      if (active) setProfile(stored ?? {
+        name: "Your Name",
+        age: "",
+        preferences: ["Food", "Outdoors", "Travel"],
+        photo: "",
+      });
+    }).catch((error) => {
+      if (active) setLoadError(error.message || "Unable to load your profile.");
+    });
+    return () => { active = false; };
+  }, [email, draft, loadAttempt]);
 
   const availablePreferences = [
     "Food",
@@ -51,11 +65,18 @@ function Profile({ events = defaultEvents, email, onLogout }) {
   }
 
   // Save profile changes
-  function saveProfile(e) {
+  async function saveProfile(e) {
     e.preventDefault();
-    storeProfile(email, editForm);
-    setProfile(editForm);
-    setIsEditing(false);
+    setSaving(true);
+    setSaveError("");
+    try {
+      setProfile(await storeProfile(editForm));
+      setIsEditing(false);
+    } catch (error) {
+      setSaveError(error.message || "Unable to save your profile.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   // Find events happening this month
@@ -83,6 +104,19 @@ function Profile({ events = defaultEvents, email, onLogout }) {
       return dateA - dateB;
     })
     .slice(0, 5);
+
+  if (!profile) return (
+    <main className="profile-page">
+      {loadError ? <>
+        <p role="alert">{loadError}</p>
+        <button type="button" className="edit-profile-button" onClick={() => {
+          setLoadError("");
+          setLoadAttempt((attempt) => attempt + 1);
+        }}>Try Again</button>
+      </> : <p role="status">Loading your profile…</p>}
+      <p><Link to="/events">Back to Events</Link></p>
+    </main>
+  );
 
   return (
     <main className="profile-page">
@@ -242,8 +276,9 @@ function Profile({ events = defaultEvents, email, onLogout }) {
               </div>
             </div>
 
-            <button type="submit" className="save-profile-button">
-              Save Changes
+            {saveError && <p role="alert">{saveError}</p>}
+            <button type="submit" className="save-profile-button" disabled={saving}>
+              {saving ? "Saving…" : "Save Changes"}
             </button>
 
           </form>

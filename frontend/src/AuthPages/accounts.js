@@ -61,3 +61,10 @@ export async function signedInEmail() {
 export async function endSession() {
   if (configured) await signOut();
 }
+
+export async function accessToken() {
+  requireConfig();
+  const { tokens } = await fetchAuthSession();
+  if (!tokens?.accessToken) throw new Error("Log in to access your profile.");
+  return tokens.accessToken.toString();
+}

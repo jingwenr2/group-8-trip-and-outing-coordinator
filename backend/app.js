@@ -26,7 +26,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(cors());
 
 app.use('/', indexRouter);
-app.use('/users', requireAuth, usersRouter);
+app.use(['/users', '/api/users'], requireAuth, usersRouter);
 
 // catch 404 and forward to error handler
 app.use((req, res, next) => {

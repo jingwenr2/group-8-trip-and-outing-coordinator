@@ -68,6 +68,12 @@ function Signup({ onLogin }) {
   }
 
   async function finishSignup() {
+    const profileDraft = formData.name.trim() ? {
+      name: formData.name.trim(),
+      age: Number(formData.age),
+      preferences: formData.preferences,
+      photo: "",
+    } : null;
     let sessionEmail = "";
     try {
       if (formData.password) {
@@ -78,17 +84,15 @@ function Signup({ onLogin }) {
       // The account can still be used through the login form after confirmation.
     }
     if (!sessionEmail) {
-      navigate("/login", { replace: true, state: { verifiedEmail: email } });
+      navigate("/login", { replace: true, state: { verifiedEmail: email, profileDraft } });
       return;
     }
 
-    onLogin(sessionEmail, {
-      name: formData.name.trim(),
-      age: Number(formData.age),
-      preferences: formData.preferences,
-      photo: "",
+    const saved = await onLogin(sessionEmail, profileDraft);
+    navigate("/profile", {
+      replace: true,
+      state: !saved && profileDraft ? { profileDraft, email: sessionEmail } : null,
     });
-    navigate("/profile", { replace: true });
   }
 
   function handleSubmit(event) {

@@ -21,7 +21,7 @@ Install the frontend dependencies with `npm install` in `frontend`. Copy `.env.e
 
 Configure the [Cognito user pool](https://docs.aws.amazon.com/cognito/latest/developerguide/signing-up-users-in-your-app.html) for email sign-in, self-service signup, and automatic email verification by code. Use a public app client without a client secret and enable `ALLOW_USER_SRP_AUTH` and `ALLOW_REFRESH_TOKEN_AUTH`. The current forms support the email-and-password flow. A pool that requires MFA or other sign-in challenges needs corresponding UI.
 
-Cognito manages account credentials and sends verification codes. Users with browser-local demo accounts must sign up again in Cognito. Profile data remains in the browser and is associated with the same email address.
+Cognito manages account credentials and sends verification codes. Users with browser-local demo accounts must sign up again in Cognito. Profile details are stored in SQLite and linked to the Cognito account ID. An existing browser profile is imported on the first signed-in visit if the account has no server profile.
 
 ### Run locally
 
@@ -45,3 +45,9 @@ The frontend reads `frontend/.env.local`. The backend reads `backend/.env`; copy
 2. Verify that a successful login opens your profile or events. Refresh, log out, and check that opening [your profile](http://localhost:5173/profile) redirects to login.
 3. Choose **Forgot your password?**, enter the reset code and your new password, and verify that only the new password works. Configure email as an account recovery method in the Cognito pool.
 4. Run `curl -i http://localhost:3000/users` and expect HTTP 401. For the success case, copy the signed-in user's Cognito `accessToken` from the browser's Session Storage and pass it as an `Authorization: Bearer` header to the same URL. Expect HTTP 200. Keep the token local. An ID token, expired token, or token from another app client should return HTTP 401.
+
+### User profile data
+
+The backend creates `backend/data/users.sqlite` on startup. Set the optional `USER_DATABASE_PATH` in the backend environment to use a different location. Use a persistent volume in deployment and include this file in backups. The database file is ignored by Git.
+
+The profile page reads and saves through `/api/users/me`. Vite proxies these requests locally. In deployment, forward this path from the frontend origin to Express. Sign in, edit your profile, and reload or sign in from a different browser to check that name, age, preferences, and photo URL persist.

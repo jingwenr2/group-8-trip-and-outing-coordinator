@@ -9,7 +9,7 @@ import Events from "./EventsPages/Events";
 import EventDetails from "./EventsPages/EventDetails";
 import AddNewEvent from "./EventsPages/AddNewEvent";
 import ProfilePage from "./ProfilePage/ProfilePage";
-import { readProfile, saveProfile } from "./ProfilePage/profileStorage";
+import { loadProfile } from "./ProfilePage/profileStorage";
 
 import { events as initialEvents } from "./data/events";
 
@@ -25,10 +25,13 @@ function App() {
     return () => { active = false; };
   }, []);
 
-  function login(nextEmail, profile) {
-    if (profile) saveProfile(nextEmail, profile);
+  async function login(nextEmail, draft) {
     setEmail(nextEmail);
-    return Boolean(readProfile(nextEmail));
+    try {
+      return Boolean(await loadProfile(nextEmail, draft));
+    } catch {
+      return false;
+    }
   }
 
   async function logout() {
