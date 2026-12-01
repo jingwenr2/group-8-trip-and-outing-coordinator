@@ -1,20 +1,12 @@
 
 import { useState } from "react";
-<<<<<<< Updated upstream
-import { Link, useNavigate } from "react-router-dom";
-import { events as defaultEvents } from "../data/events";
+import { useNavigate } from "react-router-dom";
 import { readProfile, saveProfile as storeProfile } from "./profileStorage";
-import "./ProfilePage.css";
-
-function Profile({ events = defaultEvents, email, onLogout }) {
-  const navigate = useNavigate();
-=======
 import "./ProfilePage.css";
 
 // Automatically calculate zodiac sign from birthdate
 function getZodiacSign(birthdate) {
   if (!birthdate) return "";
->>>>>>> Stashed changes
 
   const date = new Date(`${birthdate}T00:00:00`);
 
@@ -50,7 +42,8 @@ function getZodiacSign(birthdate) {
   }
 }
 
-function Profile() {
+function Profile({ email, onLogout }) {
+  const navigate = useNavigate();
   // Profile information
   const [profile, setProfile] = useState(() => readProfile(email) ?? {
     name: "Your Name",
@@ -122,32 +115,6 @@ function Profile() {
     setIsEditing(false);
   }
 
-  // Find events happening this month
-  const today = new Date();
-
-  const upcomingEvents = events
-    .filter((event) => {
-      if (!event.date) return false;
-
-      const eventDate = /^\d{4}-\d{2}-\d{2}$/.test(event.date)
-        ? new Date(`${event.date}T00:00:00`)
-        : new Date(event.date);
-
-      if (Number.isNaN(eventDate.getTime())) return false;
-
-      return (
-        eventDate.getMonth() === today.getMonth() &&
-        eventDate.getFullYear() === today.getFullYear() &&
-        eventDate >= new Date(today.getFullYear(), today.getMonth(), today.getDate())
-      );
-    })
-    .sort((a, b) => {
-      const dateA = new Date(`${a.date}T00:00:00`);
-      const dateB = new Date(`${b.date}T00:00:00`);
-      return dateA - dateB;
-    })
-    .slice(0, 5);
-
   // Format birthdate for profile card
   function formatBirthdate(date) {
     if (!date) return "Not provided";
@@ -164,7 +131,6 @@ function Profile() {
       year: "numeric",
     });
   }
-gi
 
   return (
     <main className="profile-page">
