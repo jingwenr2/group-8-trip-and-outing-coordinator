@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+<<<<<<< Updated upstream
 import { Link, useNavigate } from "react-router-dom";
 import { events as defaultEvents } from "../data/events";
 import { readProfile, saveProfile as storeProfile } from "./profileStorage";
@@ -7,11 +8,55 @@ import "./ProfilePage.css";
 
 function Profile({ events = defaultEvents, email, onLogout }) {
   const navigate = useNavigate();
+=======
+import "./ProfilePage.css";
 
+// Automatically calculate zodiac sign from birthdate
+function getZodiacSign(birthdate) {
+  if (!birthdate) return "";
+>>>>>>> Stashed changes
+
+  const date = new Date(`${birthdate}T00:00:00`);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+
+  if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) {
+    return "Aries";
+  } else if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) {
+    return "Taurus";
+  } else if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) {
+    return "Gemini";
+  } else if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) {
+    return "Cancer";
+  } else if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) {
+    return "Leo";
+  } else if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) {
+    return "Virgo";
+  } else if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) {
+    return "Libra";
+  } else if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) {
+    return "Scorpio";
+  } else if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) {
+    return "Sagittarius";
+  } else if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) {
+    return "Capricorn";
+  } else if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) {
+    return "Aquarius";
+  } else {
+    return "Pisces";
+  }
+}
+
+function Profile() {
   // Profile information
   const [profile, setProfile] = useState(() => readProfile(email) ?? {
     name: "Your Name",
-    age: "",
+    birthdate: "",
+    mbti: "",
+    aboutMe: "",
     preferences: ["Food", "Outdoors", "Travel"],
     photo: "",
   });
@@ -28,6 +73,25 @@ function Profile({ events = defaultEvents, email, onLogout }) {
     "Shopping",
     "Sports",
     "Nightlife",
+  ];
+
+  const mbtiTypes = [
+    "INTJ",
+    "INTP",
+    "ENTJ",
+    "ENTP",
+    "INFJ",
+    "INFP",
+    "ENFJ",
+    "ENFP",
+    "ISTJ",
+    "ISFJ",
+    "ESTJ",
+    "ESFJ",
+    "ISTP",
+    "ISFP",
+    "ESTP",
+    "ESFP",
   ];
 
   // Update profile information
@@ -84,13 +148,33 @@ function Profile({ events = defaultEvents, email, onLogout }) {
     })
     .slice(0, 5);
 
+  // Format birthdate for profile card
+  function formatBirthdate(date) {
+    if (!date) return "Not provided";
+
+    const parsedDate = new Date(`${date}T00:00:00`);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "Not provided";
+    }
+
+    return parsedDate.toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+gi
+
   return (
     <main className="profile-page">
 
       {/* Page Header */}
       <header className="profile-header">
         <div>
-          <span className="profile-eyebrow">YOUR GROUPGO ACCOUNT</span>
+          <span className="profile-eyebrow">
+            YOUR GROUPGO ACCOUNT
+          </span>
           <h1>My Profile</h1>
         </div>
         <button className="edit-profile-button" type="button" onClick={async () => {
@@ -113,6 +197,7 @@ function Profile({ events = defaultEvents, email, onLogout }) {
 
         <div className="license-body">
 
+          {/* PROFILE PHOTO */}
           <div className="profile-photo">
             {profile.photo ? (
               <img src={profile.photo} alt="Profile" />
@@ -121,16 +206,29 @@ function Profile({ events = defaultEvents, email, onLogout }) {
             )}
           </div>
 
+          {/* PROFILE INFORMATION */}
           <div className="profile-information">
 
             <div className="profile-info-field">
               <span>NAME</span>
-              <h2>{profile.name}</h2>
+              <h2>{profile.name || "Your Name"}</h2>
             </div>
 
             <div className="profile-info-field">
-              <span>AGE</span>
-              <h3>{profile.age || "Not provided"}</h3>
+              <span>BIRTHDATE</span>
+              <h3>{formatBirthdate(profile.birthdate)}</h3>
+            </div>
+
+            <div className="profile-info-field">
+              <span>ZODIAC SIGN</span>
+              <h3>
+                {getZodiacSign(profile.birthdate) || "Not provided"}
+              </h3>
+            </div>
+
+            <div className="profile-info-field">
+              <span>MBTI</span>
+              <h3>{profile.mbti || "Not provided"}</h3>
             </div>
 
             <div className="profile-info-field">
@@ -141,6 +239,16 @@ function Profile({ events = defaultEvents, email, onLogout }) {
           </div>
         </div>
 
+        {/* ABOUT ME */}
+        <div className="license-about">
+          <span>ABOUT ME</span>
+          <p>
+            {profile.aboutMe ||
+              "Tell everyone a little about yourself!"}
+          </p>
+        </div>
+
+        {/* PREFERENCES */}
         <div className="license-preferences">
           <span>PREFERENCES</span>
 
@@ -157,6 +265,7 @@ function Profile({ events = defaultEvents, email, onLogout }) {
           </div>
         </div>
 
+        {/* CARD FOOTER */}
         <div className="license-footer">
           <span>YOUR SOCIAL PLANNING IDENTITY</span>
           <strong>LET'S GO!</strong>
@@ -164,7 +273,7 @@ function Profile({ events = defaultEvents, email, onLogout }) {
 
       </section>
 
-      {/* EDIT PROFILE */}
+      {/* EDIT PROFILE BUTTON */}
       <div className="profile-actions">
         <button
           className="edit-profile-button"
@@ -177,14 +286,19 @@ function Profile({ events = defaultEvents, email, onLogout }) {
         </button>
       </div>
 
+      {/* EDIT PROFILE FORM */}
       {isEditing && (
         <section className="edit-profile-section">
           <h2>Edit Your Profile</h2>
 
           <form onSubmit={saveProfile}>
 
+            {/* FULL NAME */}
             <div className="profile-form-field">
-              <label htmlFor="profile-name">Full Name</label>
+              <label htmlFor="profile-name">
+                Full Name
+              </label>
+
               <input
                 id="profile-name"
                 name="name"
@@ -195,22 +309,75 @@ function Profile({ events = defaultEvents, email, onLogout }) {
               />
             </div>
 
+            {/* BIRTHDATE */}
             <div className="profile-form-field">
-              <label htmlFor="profile-age">Age</label>
+              <label htmlFor="profile-birthdate">
+                Birthdate
+              </label>
+
               <input
-                id="profile-age"
-                name="age"
-                type="number"
-                min="1"
-                max="120"
-                value={editForm.age}
+                id="profile-birthdate"
+                name="birthdate"
+                type="date"
+                value={editForm.birthdate}
+                max={new Date().toLocaleDateString("en-CA")}
                 onChange={handleProfileChange}
-                required
               />
+
+              <small>
+                Your zodiac sign will be calculated automatically.
+              </small>
             </div>
 
+            {/* MBTI */}
             <div className="profile-form-field">
-              <label htmlFor="profile-photo">Profile Photo URL</label>
+              <label htmlFor="profile-mbti">
+                MBTI Personality
+              </label>
+
+              <select
+                id="profile-mbti"
+                name="mbti"
+                value={editForm.mbti}
+                onChange={handleProfileChange}
+              >
+                <option value="">Select your MBTI</option>
+
+                {mbtiTypes.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* ABOUT ME */}
+            <div className="profile-form-field">
+              <label htmlFor="profile-about">
+                About Me
+              </label>
+
+              <textarea
+                id="profile-about"
+                name="aboutMe"
+                rows="4"
+                maxLength="250"
+                placeholder="Tell everyone a little about yourself..."
+                value={editForm.aboutMe}
+                onChange={handleProfileChange}
+              />
+
+              <small>
+                {editForm.aboutMe.length}/250 characters
+              </small>
+            </div>
+
+            {/* PROFILE PHOTO */}
+            <div className="profile-form-field">
+              <label htmlFor="profile-photo">
+                Profile Photo URL
+              </label>
+
               <input
                 id="profile-photo"
                 name="photo"
@@ -221,6 +388,7 @@ function Profile({ events = defaultEvents, email, onLogout }) {
               />
             </div>
 
+            {/* PREFERENCES */}
             <div className="profile-form-field">
               <label>Choose Your Preferences</label>
 
@@ -242,96 +410,17 @@ function Profile({ events = defaultEvents, email, onLogout }) {
               </div>
             </div>
 
-            <button type="submit" className="save-profile-button">
+            {/* SAVE CHANGES */}
+            <button
+              type="submit"
+              className="save-profile-button"
+            >
               Save Changes
             </button>
 
           </form>
         </section>
       )}
-
-      {/* UPCOMING EVENTS */}
-      <section className="upcoming-events-section">
-
-        <div className="upcoming-events-header">
-          <div>
-            <span className="profile-eyebrow">YOUR PLANS</span>
-            <h2>Upcoming Events</h2>
-            <p>Here are your upcoming adventures this month.</p>
-          </div>
-
-          <Link to="/events" className="view-all-events">
-            View All →
-          </Link>
-        </div>
-
-        {upcomingEvents.length === 0 ? (
-          <div className="no-upcoming-events">
-            <span>✦</span>
-            <h3>No upcoming events yet</h3>
-            <p>Start planning your next adventure with your friends!</p>
-
-            <button
-              onClick={() => navigate("/events/new")}
-              className="create-button"
-            >
-              + Create an Event
-            </button>
-          </div>
-        ) : (
-          <div className="upcoming-events-list">
-            {upcomingEvents.map((event) => (
-              <article
-                key={event.id}
-                className="upcoming-event-card"
-                onClick={() => navigate(`/events/${event.id}`)}
-                role="link"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    navigate(`/events/${event.id}`);
-                  }
-                }}
-              >
-                <div className="upcoming-event-date">
-                  <span>
-                    {new Date(
-                      /^\d{4}-\d{2}-\d{2}$/.test(event.date)
-                        ? `${event.date}T00:00:00`
-                        : event.date
-                    ).toLocaleDateString("en-US", {
-                      month: "short",
-                    })}
-                  </span>
-
-                  <strong>
-                    {new Date(
-                      /^\d{4}-\d{2}-\d{2}$/.test(event.date)
-                        ? `${event.date}T00:00:00`
-                        : event.date
-                    ).getDate()}
-                  </strong>
-                </div>
-
-                <div className="upcoming-event-info">
-                  <span className="upcoming-event-category">
-                    {event.category}
-                  </span>
-
-                  <h3>{event.name}</h3>
-
-                  <p>📍 {event.location}</p>
-                </div>
-
-                <div className="upcoming-event-arrow">
-                  →
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-
-      </section>
 
     </main>
   );
