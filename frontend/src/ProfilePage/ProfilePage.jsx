@@ -3,15 +3,17 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { events as defaultEvents } from "../data/events";
 import NavigationBar from "../NavigationTab/NavigationTab";
+import { readProfile, saveProfile as storeProfile } from "./profileStorage";
 import "./ProfilePage.css";
 
-function Profile({ events = defaultEvents }) {
+function Profile({ events = defaultEvents, email, onLogout }) {
   const navigate = useNavigate();
 
   // Profile information
-  const [profile, setProfile] = useState({
+  const [profile, setProfile] = useState(() => readProfile(email) ?? {
     name: "Your Name",
     age: "",
+    birthday: "",
     preferences: ["Food", "Outdoors", "Travel"],
     photo: "",
   });
@@ -53,25 +55,9 @@ function Profile({ events = defaultEvents }) {
   // Save profile changes
   function saveProfile(e) {
     e.preventDefault();
+    storeProfile(email, editForm);
     setProfile(editForm);
     setIsEditing(false);
-  }
-
-  // Format event date
-  function formatDate(date) {
-    if (!date) return "";
-
-    const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(date)
-      ? new Date(`${date}T00:00:00`)
-      : new Date(date);
-
-    if (Number.isNaN(parsedDate.getTime())) return date;
-
-    return parsedDate.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
   }
 
   // Find events happening this month
@@ -111,6 +97,10 @@ function Profile({ events = defaultEvents }) {
           <span className="profile-eyebrow">YOUR GROUPGO ACCOUNT</span>
           <h1>My Profile</h1>
         </div>
+        <button className="edit-profile-button" type="button" onClick={async () => {
+          await onLogout();
+          navigate("/login", { replace: true });
+        }}>Log Out</button>
       </header>
 
       {/* PROFILE CARD */}
@@ -143,8 +133,8 @@ function Profile({ events = defaultEvents }) {
             </div>
 
             <div className="profile-info-field">
-              <span>AGE</span>
-              <h3>{profile.age || "Not provided"}</h3>
+              <span>{profile.birthday ? "BIRTHDAY" : "AGE"}</span>
+              <h3>{profile.birthday || profile.age || "Not provided"}</h3>
             </div>
 
             <div className="profile-info-field">
@@ -210,16 +200,13 @@ function Profile({ events = defaultEvents }) {
             </div>
 
             <div className="profile-form-field">
-              <label htmlFor="profile-age">Age</label>
+              <label htmlFor="profile-birthday">Birthday</label>
               <input
-                id="profile-age"
-                name="age"
-                type="number"
-                min="1"
-                max="120"
-                value={editForm.age}
+                id="profile-birthday"
+                name="birthday"
+                type="date"
+                value={editForm.birthday}
                 onChange={handleProfileChange}
-                required
               />
             </div>
 

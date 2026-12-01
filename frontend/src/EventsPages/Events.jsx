@@ -4,7 +4,7 @@ import { events as defaultEvents } from "../data/events";
 import NavigationBar from "../NavigationTab/NavigationTab";
 import "./Events.css";
 
-function Events({ events = defaultEvents }) {
+function Events({ events = defaultEvents, email, onLogout }) {
   const navigate = useNavigate();
 
   // Format event date
@@ -26,7 +26,10 @@ function Events({ events = defaultEvents }) {
 
   return (
     <>
-      <NavigationBar />
+      <NavigationBar email={email} onLogout={async () => {
+        await onLogout();
+        navigate("/login");
+      }} />
       <main className="events-page">
         {/* Page Header */}
         <header className="events-header">
