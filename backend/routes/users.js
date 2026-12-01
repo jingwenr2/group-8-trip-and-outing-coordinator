@@ -22,31 +22,45 @@ router.get('/me', async (req, res, next) => {
   }
 });
 
+const jpegPrefix = 'data:image/jpeg;base64,';
+
+function validPhoto(photo) {
+  if (typeof photo !== 'string') return false;
+  if (!photo) return true;
+  if (photo.startsWith(jpegPrefix)) {
+    if (photo.length > 65_536) return false;
+    const encoded = photo.slice(jpegPrefix.length);
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) return false;
+    const bytes = Buffer.from(encoded, 'base64');
+    return bytes.length >= 5 && bytes.toString('base64') === encoded &&
+      bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff &&
+      bytes.at(-2) === 0xff && bytes.at(-1) === 0xd9;
+  }
+  if (photo.length > 2048) return false;
+  try {
+    return ['http:', 'https:'].includes(new URL(photo).protocol);
+  } catch {
+    return false;
+  }
+}
+
 function validateProfile(body) {
   const { name, age, preferences, photo } = body ?? {};
   if (typeof name !== 'string' || !name.trim() || name.trim().length > 120 ||
       !Array.isArray(preferences) || preferences.length > 20 ||
       preferences.some((item) => typeof item !== 'string' || !item.trim() || item.length > 60) ||
-      typeof photo !== 'string' || photo.length > 2048) return null;
+      !validPhoto(photo)) return null;
 
   const parsedAge = age === '' || age === null ? null : Number(age);
   if (parsedAge !== null && (!['string', 'number'].includes(typeof age) ||
       !Number.isInteger(parsedAge) || parsedAge < 1 || parsedAge > 120)) return null;
-
-  if (photo) {
-    try {
-      if (!['http:', 'https:'].includes(new URL(photo).protocol)) return null;
-    } catch {
-      return null;
-    }
-  }
 
   return { name: name.trim(), age: parsedAge, preferences, photo };
 }
 
 async function writeProfile(req, res, next) {
   const profile = validateProfile(req.body);
-  if (!profile) return res.status(400).json({ message: 'Enter a valid name, age, preferences, and photo URL.' });
+  if (!profile) return res.status(400).json({ message: 'Enter valid profile details and choose a supported photo.' });
 
   try {
     return res.json(await saveUserProfile(req.auth.sub, profile, req.method === 'POST'));
