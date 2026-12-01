@@ -3,12 +3,22 @@ import { useParams, Link } from "react-router-dom";
 import { events as defaultEvents } from "../data/events";
 import "./Events.css";
 
+const mapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim();
+
 function EventDetails({ events = defaultEvents }) {
   const { id } = useParams();
 
   const event = events.find(
     (event) => event.id === Number(id)
   );
+
+  const location = event?.location?.trim();
+  const mapLink = location
+    ? `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: location })}`
+    : null;
+  const mapEmbed = location && mapsKey
+    ? `https://www.google.com/maps/embed/v1/place?${new URLSearchParams({ key: mapsKey, q: location })}`
+    : null;
 
   // Format event date
   function formatDate(date) {
@@ -68,8 +78,27 @@ function EventDetails({ events = defaultEvents }) {
 
       <div className="event-details">
         <p>📅 {formatDate(event.date)}</p>
-        <p>📍 {event.location}</p>
+        {location && <p>📍 {location}</p>}
       </div>
+
+      {mapLink && (
+        <section className="event-location" aria-labelledby="event-location-heading">
+          <h2 id="event-location-heading">Location</h2>
+          {mapEmbed && (
+            <iframe
+              className="event-map"
+              title={`Map of ${location}`}
+              src={mapEmbed}
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          )}
+          <a href={mapLink} target="_blank" rel="noopener noreferrer">
+            Open in Google Maps
+          </a>
+        </section>
+      )}
 
       {/* Event Itinerary */}
       <section className="itinerary-section">

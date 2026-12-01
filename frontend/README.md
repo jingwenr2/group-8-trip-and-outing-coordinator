@@ -45,3 +45,9 @@ The frontend reads `frontend/.env.local`. The backend reads `backend/.env`; copy
 2. Verify that a successful login opens your profile or events. Refresh, log out, and check that opening [your profile](http://localhost:5173/profile) redirects to login.
 3. Choose **Forgot your password?**, enter the reset code and your new password, and verify that only the new password works. Configure email as an account recovery method in the Cognito pool.
 4. Run `curl -i http://localhost:3000/users` and expect HTTP 401. For the success case, copy the signed-in user's Cognito `accessToken` from the browser's Session Storage and pass it as an `Authorization: Bearer` header to the same URL. Expect HTTP 200. Keep the token local. An ID token, expired token, or token from another app client should return HTTP 401.
+
+### Google Maps on event details
+
+Enable the [Maps Embed API](https://developers.google.com/maps/documentation/embed/embedding-map) in Google Cloud. Add a browser key as `VITE_GOOGLE_MAPS_API_KEY` in `frontend/.env.local` and restart Vite. Restrict the key to the Maps Embed API and allow the websites that load the map, such as `http://localhost:5173/*` and your production origin. For production, set the same variable at build time. The browser can see this key, so keep the website and API restrictions in place.
+
+Open any event with an address or place name. Its details page includes a Google Maps link and displays a map when the key is configured. The link also works without a key.
