@@ -69,6 +69,7 @@ function EventDetails({ events = defaultEvents }) {
 
       {/* Event Information */}
       <h1>{event.name}</h1>
+      {event.photo && <img className="event-details-photo" src={event.photo} alt="" />}
 
       <span className="event-category">
         {event.category}

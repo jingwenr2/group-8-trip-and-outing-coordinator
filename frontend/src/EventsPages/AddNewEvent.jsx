@@ -1,6 +1,8 @@
 
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
+import { nycOutings } from "../data/nycOutings";
+import { photoTypes, preparePhoto } from "../utils/preparePhoto";
 import "./AddNewEvent.css";
 
 const categories = [
@@ -15,14 +17,23 @@ const categories = [
 function AddNewEvent({ onCreateEvent }) {
   const navigate = useNavigate();
 
-  // Event details
-  const [formData, setFormData] = useState({
-    name: "",
-    date: "",
-    location: "",
-    category: "Other",
-    description: "",
+  const { state } = useLocation();
+
+  // Keep the date open so the group can choose when to go.
+  const [formData, setFormData] = useState(() => {
+    const outing = nycOutings.find(({ id }) => id === state?.outingId);
+    return {
+      name: outing?.name ?? "",
+      date: "",
+      location: outing?.location ?? "",
+      category: outing?.category ?? "Other",
+      description: outing?.description ?? "",
+    };
   });
+
+  const [photo, setPhoto] = useState("");
+  const [preparingPhoto, setPreparingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState("");
 
   // Itinerary activities
   const [activities, setActivities] = useState([]);
@@ -39,6 +50,22 @@ function AddNewEvent({ onCreateEvent }) {
       ...prev,
       [name]: value,
     }));
+  }
+
+  async function selectPhoto(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setPreparingPhoto(true);
+    setPhotoError("");
+    try {
+      setPhoto(await preparePhoto(file, { maxDimension: 960, maxLength: 550_000 }));
+    } catch (error) {
+      setPhotoError(error.message || "Unable to prepare this picture.");
+    } finally {
+      setPreparingPhoto(false);
+    }
   }
 
   // Add activity to itinerary
@@ -77,9 +104,12 @@ function AddNewEvent({ onCreateEvent }) {
   function handleSubmit(e) {
     e.preventDefault();
 
+    if (preparingPhoto) return;
+
     const newEvent = {
       ...formData,
       id: Date.now(),
+      photo,
       activities,
     };
 
@@ -205,6 +235,34 @@ function AddNewEvent({ onCreateEvent }) {
               <span className="field-hint">
                 Add a few details to get everyone excited!
               </span>
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="event-photo">Event Picture (optional)</label>
+              <input
+                id="event-photo"
+                type="file"
+                accept={photoTypes.join(",")}
+                aria-describedby="event-photo-hint"
+                onChange={selectPhoto}
+                disabled={preparingPhoto}
+              />
+              <span id="event-photo-hint" className="field-hint">JPEG, PNG, or WebP, up to 15 MB.</span>
+              {preparingPhoto && <p role="status">Preparing your picture…</p>}
+              {photoError && <p role="alert">{photoError}</p>}
+              {photo && (
+                <>
+                  <img className="event-photo-preview" src={photo} alt="Selected event picture preview" />
+                  <button
+                    type="button"
+                    className="cancel-activity-button"
+                    disabled={preparingPhoto}
+                    onClick={() => { setPhoto(""); setPhotoError(""); }}
+                  >
+                    Remove Picture
+                  </button>
+                </>
+              )}
             </div>
 
           </div>
@@ -347,7 +405,7 @@ function AddNewEvent({ onCreateEvent }) {
         {/* CREATE EVENT */}
         <div className="create-event-footer">
           <p>Ready to bring everyone together?</p>
-          <button type="submit" className="create-event-submit">
+          <button type="submit" className="create-event-submit" disabled={preparingPhoto}>
             Create Event →
           </button>
         </div>

@@ -8,6 +8,11 @@
   box-sizing: border-box;
 }
 
+body:has(> #root > .create-event-page) {
+  margin: 0;
+  background-color: var(--background);
+}
+
 .create-event-page {
   max-width: 900px;
   margin: 0 auto;
@@ -434,4 +439,14 @@
   .remove-activity-button {
     margin-left: auto;
   }
+}
+
+
+.event-photo-preview {
+  display: block;
+  width: min(100%, 440px);
+  max-height: 260px;
+  object-fit: contain;
+  object-position: left center;
+  border-radius: 10px;
 }

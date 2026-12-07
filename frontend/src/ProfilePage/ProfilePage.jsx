@@ -2,46 +2,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { loadProfile, saveProfile as storeProfile } from "./profileStorage";
+import { jpegPrefix, photoTypes, preparePhoto } from "../utils/preparePhoto";
 import "./ProfilePage.css";
-
-const jpegPrefix = "data:image/jpeg;base64,";
-const photoTypes = ["image/jpeg", "image/png", "image/webp"];
-
-async function prepareProfilePhoto(file) {
-  if (!photoTypes.includes(file.type)) {
-    throw new Error("Choose a JPEG, PNG, or WebP photo.");
-  }
-  if (file.size > 15 * 1024 * 1024) {
-    throw new Error("Choose a photo smaller than 15 MB.");
-  }
-
-  let image;
-  try {
-    image = await createImageBitmap(file);
-  } catch {
-    throw new Error("This image could not be opened. Choose another photo.");
-  }
-
-  try {
-    const canvas = document.createElement("canvas");
-    const scale = Math.min(1, 384 / Math.max(image.width, image.height));
-    canvas.width = Math.max(1, Math.round(image.width * scale));
-    canvas.height = Math.max(1, Math.round(image.height * scale));
-
-    const context = canvas.getContext("2d", { alpha: false });
-    context.fillStyle = "#fff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-    for (const quality of [0.85, 0.65, 0.45]) {
-      const photo = canvas.toDataURL("image/jpeg", quality);
-      if (photo.startsWith(jpegPrefix) && photo.length <= 65_536) return photo;
-    }
-    throw new Error("This photo is too large after resizing. Choose another photo.");
-  } finally {
-    image.close();
-  }
-}
 
 // Automatically calculate zodiac sign from birthdate
 function getZodiacSign(birthdate) {
@@ -160,7 +122,7 @@ function Profile({ email }) {
     setPreparingPhoto(true);
     setPhotoError("");
     try {
-      const photo = await prepareProfilePhoto(file);
+      const photo = await preparePhoto(file);
       setEditForm((form) => ({ ...form, photo }));
     } catch (error) {
       setPhotoError(error.message || "Unable to prepare this photo.");
