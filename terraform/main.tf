@@ -14,6 +14,11 @@ import {
   id = "E2UOJZUY9VAVIL"
 }
 
+import {
+  to = aws_s3_bucket.site
+  id = "holybigchungus12"
+}
+
 provider "aws" {
   region = var.aws_region
 }
