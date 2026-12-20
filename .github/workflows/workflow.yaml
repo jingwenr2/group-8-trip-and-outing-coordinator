@@ -1,3 +1,4 @@
+
 name: Terraform
 
 on:
@@ -61,14 +62,9 @@ jobs:
     name: Plan
     needs: validate
     if: >-
-      (
-        github.event_name == 'pull_request' &&
-        github.event.pull_request.head.repo.full_name == github.repository
-      ) ||
-      (
-        github.event_name == 'workflow_dispatch' &&
-        inputs.operation == 'plan'
-      )
+      github.event_name == 'workflow_dispatch' &&
+      inputs.operation == 'plan' &&
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     permissions:
@@ -81,6 +77,29 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+
+      # TEMPORARY OIDC DIAGNOSTIC
+      - name: Debug GitHub OIDC claims
+        run: |
+          RESPONSE=$(curl -sS \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
+
+          TOKEN=$(echo "$RESPONSE" | jq -r '.value')
+
+          TOKEN="$TOKEN" node -e '
+            const payload = process.env.TOKEN.split(".")[1];
+            const claims = JSON.parse(
+              Buffer.from(payload, "base64url").toString()
+            );
+
+            console.log(JSON.stringify({
+              sub: claims.sub,
+              aud: claims.aud,
+              repository: claims.repository,
+              ref: claims.ref
+            }, null, 2));
+          '
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6.3.0
@@ -102,20 +121,10 @@ jobs:
     name: Apply
     needs: validate
     if: >-
-      always() &&
-      !cancelled() &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.operation == 'apply' &&
       github.ref == 'refs/heads/main' &&
-      (
-        (
-          github.event_name == 'push' &&
-          needs.validate.result == 'skipped'
-        ) ||
-        (
-          github.event_name == 'workflow_dispatch' &&
-          inputs.operation == 'apply' &&
-          needs.validate.result == 'success'
-        )
-      )
+      needs.validate.result == 'success'
     runs-on: ubuntu-latest
 
     concurrency:
