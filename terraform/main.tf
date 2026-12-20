@@ -9,6 +9,11 @@ terraform {
   }
 }
 
+import {
+  to = aws_cloudfront_origin_access_control.site
+  id = "E2UOJZUY9VAVIL"
+}
+
 provider "aws" {
   region = var.aws_region
 }
