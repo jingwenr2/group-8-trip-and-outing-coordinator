@@ -20,6 +20,16 @@ import {
   id = "holybigchungus12"
 }
 
+import {
+  to = aws_cloudfront_distribution.site
+  id = "E3ELWIRA4KENOY"
+}
+
+import {
+  to = aws_s3_bucket_policy.site_cloudfront_access
+  id = "holybigchungus12"
+}
+
 provider "aws" {
   region = var.aws_region
 }
