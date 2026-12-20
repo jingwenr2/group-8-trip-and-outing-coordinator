@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { inviteLink, readInvite } from "./invite";
 
 import { useParams, Link } from "react-router-dom";
 import { events as defaultEvents } from "../data/events";
@@ -5,10 +7,11 @@ import "./Events.css";
 
 const mapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim();
 
-function EventDetails({ events = defaultEvents }) {
+function EventDetails({ invite, events = defaultEvents }) {
   const { id } = useParams();
 
-  const event = events.find(
+  const [feedback, setFeedback] = useState(null);
+  const event = invite ? readInvite(invite, defaultEvents) : events.find(
     (event) => event.id === Number(id)
   );
 
@@ -68,7 +71,24 @@ function EventDetails({ events = defaultEvents }) {
       </Link>
 
       {/* Event Information */}
+      {invite && <p>Shared event invitation</p>}
       <h1>{event.name}</h1>
+      <button type="button" className="create-button" onClick={async () => {
+        const link = inviteLink(window.location.origin, event, defaultEvents);
+        try {
+          await navigator.clipboard.writeText(link);
+          setFeedback({ link, copied: true });
+        } catch {
+          setFeedback({ link, copied: false });
+        }
+      }}>Copy invite link</button>
+      <p>Anyone with the link can view the event details and itinerary.
+        {!defaultEvents.includes(event) && " This copy excludes uploaded photos and future changes."}
+      </p>
+      {feedback && <div role="status">
+        {feedback.copied ? "Invite link copied!" :
+          <label>Copy this invite link manually <input readOnly value={feedback.link} onFocus={e => e.target.select()} /></label>}
+      </div>}
       {event.photo && <img className="event-details-photo" src={event.photo} alt="" />}
 
       <span className="event-category">

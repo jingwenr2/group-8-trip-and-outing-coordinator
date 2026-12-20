@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { useLocation, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./AuthPages/Login";
 import Signup from "./AuthPages/Signup";
@@ -40,13 +40,15 @@ function App() {
     setEmail("");
   }
 
+  const { hash } = useLocation();
+
   function addEvent(newEvent) {
     setEvents((prevEvents) => [...prevEvents, newEvent]);
   }
 
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/" element={hash.startsWith("#invite=") ? <EventDetails key={hash} invite={hash} /> : <Navigate to="/login" replace />} />
 
       <Route path="/login" element={<Login onLogin={login} />} />
       <Route path="/signup" element={<Signup onLogin={login} />} />
