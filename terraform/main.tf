@@ -1,3 +1,4 @@
+
 terraform {
   required_version = ">= 1.5.0"
 
@@ -89,6 +90,21 @@ resource "aws_cloudfront_distribution" "site" {
         forward = "none"
       }
     }
+  }
+
+  # React Router support: serve index.html for frontend routes
+  custom_error_response {
+    error_code            = 403
+    response_page_path    = "/index.html"
+    response_code         = 200
+    error_caching_min_ttl = 0
+  }
+
+  custom_error_response {
+    error_code            = 404
+    response_page_path    = "/index.html"
+    response_code         = 200
+    error_caching_min_ttl = 0
   }
 
   restrictions {
