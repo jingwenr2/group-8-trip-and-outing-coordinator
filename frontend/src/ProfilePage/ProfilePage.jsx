@@ -45,7 +45,10 @@ function getZodiacSign(birthdate) {
 
 function Profile({ email }) {
   const location = useLocation();
-  const draft = location.state?.email === email ? location.state.profileDraft : null;
+  const draft = location.state?.email === email
+    ? location.state.profileDraft
+    : null;
+
   const [profile, setProfile] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState(null);
@@ -56,24 +59,36 @@ function Profile({ email }) {
   const [photoError, setPhotoError] = useState("");
   const [loadAttempt, setLoadAttempt] = useState(0);
 
+  // Load profile information
   useEffect(() => {
     let active = true;
-    loadProfile(email, draft).then((stored) => {
-      if (active) setProfile(stored ?? {
-        name: "Your Name",
-        age: "",
-        birthdate: "",
-        mbti: "",
-        aboutMe: "",
-        preferences: ["Food", "Outdoors", "Travel"],
-        photo: "",
+
+    loadProfile(email, draft)
+      .then((stored) => {
+        if (active) {
+          setProfile(stored ?? {
+            name: "Your Name",
+            age: "",
+            birthdate: "",
+            mbti: "",
+            aboutMe: "",
+            preferences: ["Food", "Outdoors", "Travel"],
+            photo: "",
+          });
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setLoadError(error.message || "Unable to load your profile.");
+        }
       });
-    }).catch((error) => {
-      if (active) setLoadError(error.message || "Unable to load your profile.");
-    });
-    return () => { active = false; };
+
+    return () => {
+      active = false;
+    };
   }, [email, draft, loadAttempt]);
 
+  // Available preferences
   const availablePreferences = [
     "Food",
     "Outdoors",
@@ -85,6 +100,7 @@ function Profile({ email }) {
     "Nightlife",
   ];
 
+  // Available MBTI types
   const mbtiTypes = [
     "INTJ",
     "INTP",
@@ -114,16 +130,23 @@ function Profile({ email }) {
     }));
   }
 
+  // Upload and prepare profile photo
   async function selectPhoto(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
+
     if (!file) return;
 
     setPreparingPhoto(true);
     setPhotoError("");
+
     try {
       const photo = await preparePhoto(file);
-      setEditForm((form) => ({ ...form, photo }));
+
+      setEditForm((form) => ({
+        ...form,
+        photo,
+      }));
     } catch (error) {
       setPhotoError(error.message || "Unable to prepare this photo.");
     } finally {
@@ -144,9 +167,12 @@ function Profile({ email }) {
   // Save profile changes
   async function saveProfile(e) {
     e.preventDefault();
+
     if (saving || preparingPhoto) return;
+
     setSaving(true);
     setSaveError("");
+
     try {
       setProfile(await storeProfile(editForm));
       setIsEditing(false);
@@ -174,28 +200,46 @@ function Profile({ email }) {
     });
   }
 
-  if (!profile) return (
-    <main className="profile-page">
-      {loadError ? <>
-        <p role="alert">{loadError}</p>
-        <button type="button" className="edit-profile-button" onClick={() => {
-          setLoadError("");
-          setLoadAttempt((attempt) => attempt + 1);
-        }}>Try Again</button>
-      </> : <p role="status">Loading your profile…</p>}
-      <p><Link to="/events">Back to Events</Link></p>
-    </main>
-  );
+  // Loading and error states
+  if (!profile) {
+    return (
+      <main className="profile-page">
+        {loadError ? (
+          <>
+            <p role="alert">{loadError}</p>
+
+            <button
+              type="button"
+              className="edit-profile-button"
+              onClick={() => {
+                setLoadError("");
+                setLoadAttempt((attempt) => attempt + 1);
+              }}
+            >
+              Try Again
+            </button>
+          </>
+        ) : (
+          <p role="status">Loading your profile…</p>
+        )}
+
+        <p>
+          <Link to="/events">Back to Events</Link>
+        </p>
+      </main>
+    );
+  }
 
   return (
     <main className="profile-page">
 
-      {/* Page Header */}
+      {/* PAGE HEADER */}
       <header className="profile-header">
         <div>
           <span className="profile-eyebrow">
             YOUR GROUPGO ACCOUNT
           </span>
+
           <h1>My Profile</h1>
         </div>
       </header>
@@ -203,6 +247,7 @@ function Profile({ email }) {
       {/* PROFILE CARD */}
       <section className="license-card">
 
+        {/* LICENSE HEADER */}
         <div className="license-header">
           <div>
             <h2>GROUPGO</h2>
@@ -212,6 +257,7 @@ function Profile({ email }) {
           <span className="license-symbol">✦</span>
         </div>
 
+        {/* PROFILE INFORMATION */}
         <div className="license-body">
 
           {/* PROFILE PHOTO */}
@@ -223,7 +269,7 @@ function Profile({ email }) {
             )}
           </div>
 
-          {/* PROFILE INFORMATION */}
+          {/* PROFILE DETAILS */}
           <div className="profile-information">
 
             <div className="profile-info-field">
@@ -256,13 +302,22 @@ function Profile({ email }) {
           </div>
         </div>
 
-        {/* ABOUT ME */}
+        {/* ABOUT ME BOX */}
         <div className="license-about">
-          <span>ABOUT ME</span>
+
+          <div className="about-header">
+            <span>ABOUT ME</span>
+
+            <span className="about-character-count">
+              {(profile.aboutMe || "").length}/250
+            </span>
+          </div>
+
           <p>
             {profile.aboutMe ||
               "Tell everyone a little about yourself!"}
           </p>
+
         </div>
 
         {/* PREFERENCES */}
@@ -293,12 +348,18 @@ function Profile({ email }) {
       {/* EDIT PROFILE BUTTON */}
       <div className="profile-actions">
         <button
+          type="button"
           className="edit-profile-button"
           disabled={saving || preparingPhoto}
           onClick={() => {
             setPhotoError("");
             setSaveError("");
-            setEditForm(profile);
+            setEditForm({
+              ...profile,
+              preferences: [...(profile.preferences || [])],
+              aboutMe: profile.aboutMe || "",
+              photo: profile.photo || "",
+            });
             setIsEditing(!isEditing);
           }}
         >
@@ -307,8 +368,9 @@ function Profile({ email }) {
       </div>
 
       {/* EDIT PROFILE FORM */}
-      {isEditing && (
+      {isEditing && editForm && (
         <section className="edit-profile-section">
+
           <h2>Edit Your Profile</h2>
 
           <form onSubmit={saveProfile}>
@@ -394,7 +456,10 @@ function Profile({ email }) {
 
             {/* PROFILE PHOTO */}
             <div className="profile-form-field">
-              <label htmlFor="profile-photo-file">Upload Profile Photo</label>
+              <label htmlFor="profile-photo-file">
+                Upload Profile Photo
+              </label>
+
               <input
                 id="profile-photo-file"
                 type="file"
@@ -403,24 +468,46 @@ function Profile({ email }) {
                 onChange={selectPhoto}
                 disabled={saving || preparingPhoto}
               />
-              <small id="profile-photo-help">JPEG, PNG, or WebP, up to 15 MB.</small>
-              {preparingPhoto && <p role="status">Preparing your photo…</p>}
-              {photoError && <p role="alert">{photoError}</p>}
+
+              <small id="profile-photo-help">
+                JPEG, PNG, or WebP, up to 15 MB.
+              </small>
+
+              {preparingPhoto && (
+                <p role="status">Preparing your photo…</p>
+              )}
+
+              {photoError && (
+                <p role="alert">{photoError}</p>
+              )}
+
               {editForm.photo.startsWith(jpegPrefix) && (
                 <div className="profile-photo">
-                  <img src={editForm.photo} alt="Profile photo preview" />
+                  <img
+                    src={editForm.photo}
+                    alt="Profile photo preview"
+                  />
                 </div>
               )}
-              <label htmlFor="profile-photo">Or use a Profile Photo URL</label>
+
+              <label htmlFor="profile-photo">
+                Or use a Profile Photo URL
+              </label>
+
               <input
                 id="profile-photo"
                 name="photo"
                 type="url"
                 placeholder="https://example.com/photo.jpg"
-                value={editForm.photo.startsWith(jpegPrefix) ? "" : editForm.photo}
+                value={
+                  editForm.photo.startsWith(jpegPrefix)
+                    ? ""
+                    : editForm.photo
+                }
                 onChange={handleProfileChange}
                 disabled={saving || preparingPhoto}
               />
+
               {editForm.photo && (
                 <button
                   className="edit-profile-button"
@@ -428,7 +515,10 @@ function Profile({ email }) {
                   disabled={saving || preparingPhoto}
                   onClick={() => {
                     setPhotoError("");
-                    setEditForm((form) => ({ ...form, photo: "" }));
+                    setEditForm((form) => ({
+                      ...form,
+                      photo: "",
+                    }));
                   }}
                 >
                   Remove Photo
@@ -458,8 +548,17 @@ function Profile({ email }) {
               </div>
             </div>
 
-            {saveError && <p role="alert">{saveError}</p>}
-            <button type="submit" className="save-profile-button" disabled={saving || preparingPhoto}>
+            {/* SAVE ERROR */}
+            {saveError && (
+              <p role="alert">{saveError}</p>
+            )}
+
+            {/* SAVE BUTTON */}
+            <button
+              type="submit"
+              className="save-profile-button"
+              disabled={saving || preparingPhoto}
+            >
               {saving ? "Saving…" : "Save Changes"}
             </button>
 
