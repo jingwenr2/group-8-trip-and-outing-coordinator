@@ -1,6 +1,10 @@
+import gardenPhoto from "../assets/nyc-garden.jpg";
+import metPhoto from "../assets/nyc-met.jpg";
+import chelseaPhoto from "../assets/nyc-chelsea.jpg";
 export const events = [
   {
     id: 1,
+    photo: chelseaPhoto,
     name: "Weekend Brunch",
     date: "Nov 7, 2026",
     location: "Brooklyn, NY",
@@ -23,6 +27,7 @@ export const events = [
   },
   {
     id: 2,
+    photo: metPhoto,
     name: "Museum Day",
     date: "Nov 10, 2026",
     location: "Manhattan, NY",
@@ -32,6 +37,7 @@ export const events = [
   },
   {
     id: 3,
+    photo: gardenPhoto,
     name: "Park Picnic",
     date: "Nov 14, 2026",
     location: "Central Park, NY",

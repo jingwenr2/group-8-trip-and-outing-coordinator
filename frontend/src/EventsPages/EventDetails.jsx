@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { photoTypes, preparePhoto } from "../utils/preparePhoto";
+import { useRef, useState } from "react";
 import { inviteLink, readInvite } from "./invite";
 
 import { useParams, Link } from "react-router-dom";
@@ -7,7 +8,42 @@ import "./Events.css";
 
 const mapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim();
 
-function EventDetails({ invite, events = defaultEvents }) {
+function PhotoEditor({ event, onChange }) {
+  const input = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const saved = defaultEvents.some(item => item.id === event.id);
+
+  async function selectPhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    e.target.value = "";
+    setBusy(true);
+    setMessage("");
+    try {
+      const photo = await preparePhoto(file, { maxDimension: 960, maxLength: 550_000 });
+      onChange(event.id, photo);
+      setMessage("Photo updated.");
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div>
+      <input hidden ref={input} type="file" accept={photoTypes.join(",")} onChange={selectPhoto} />
+      <button type="button" className="create-button" disabled={busy} onClick={() => input.current.click()}>
+        {busy ? "Saving…" : event.photo ? "Change photo" : "Add photo"}
+      </button>
+      <p>JPEG, PNG or WebP up to 15 MB. Changes apply only {saved ? "in this browser" : "until you refresh"}.</p>
+      <span role="status">{message}</span>
+    </div>
+  );
+}
+
+function EventDetails({ onPhotoChange, invite, events = defaultEvents }) {
   const { id } = useParams();
 
   const [feedback, setFeedback] = useState(null);
@@ -91,6 +127,7 @@ function EventDetails({ invite, events = defaultEvents }) {
       </div>}
       {event.photo && <img className="event-details-photo" src={event.photo} alt="" />}
 
+      {onPhotoChange && <PhotoEditor key={event.id} event={event} onChange={onPhotoChange} />}
       <span className="event-category">
         {event.category}
       </span>

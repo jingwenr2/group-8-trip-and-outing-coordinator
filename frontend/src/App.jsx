@@ -15,7 +15,27 @@ import NavigationTab from "./NavigationTab/NavigationTab";
 import { events as initialEvents } from "./data/events";
 
 function App() {
-  const [events, setEvents] = useState(initialEvents);
+  const [events, setEvents] = useState(() => initialEvents.map(event => {
+    try {
+      const photo = localStorage.getItem(`groupgo:event-photo:${event.id}`);
+      if (photo?.startsWith("data:image/jpeg;base64,")) return { ...event, photo };
+    } catch {
+      // Browser storage may be disabled.
+    }
+    return event;
+  }));
+
+  function updatePhoto(id, photo) {
+    if (initialEvents.some(event => event.id === id)) {
+      try {
+        localStorage.setItem(`groupgo:event-photo:${id}`, photo);
+      } catch {
+        throw new Error("Could not save the photo. Check your browser storage.");
+      }
+    }
+    setEvents(current => current.map(event => event.id === id ? { ...event, photo } : event));
+  }
+
   const [email, setEmail] = useState(null);
 
   useEffect(() => {
@@ -75,7 +95,7 @@ function App() {
 
       <Route
         path="/events/:id"
-        element={<EventDetails events={events} />}
+        element={<EventDetails events={events} onPhotoChange={updatePhoto} />}
       />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
